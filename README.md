@@ -424,3 +424,9 @@ redistribution. Versions, visibility and authentication behavior are unchanged.
 
 The [publication record](docs/publication/README.md) describes owner and dependency
 notices, the prepared GHCR consumer image, and reachable-history checks.
+
+## Container image selection
+
+Container builds and CI select images by version or channel tag. CI checks
+Dockerfiles, Compose files, and workflow image declarations for digest selectors.
+A resolved digest may be recorded as provenance.
