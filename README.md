@@ -427,6 +427,8 @@ notices, the prepared GHCR consumer image, and reachable-history checks.
 
 ## Container image selection
 
+CI qualifies the current build. Historical registry image reviews have been retired.
+
 Container builds and CI select images by version or channel tag. CI checks
 Dockerfiles, Compose files, and workflow image declarations for digest selectors.
 A resolved digest may be recorded as provenance.
