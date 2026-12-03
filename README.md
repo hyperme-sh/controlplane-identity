@@ -115,15 +115,16 @@ older Auth credentials only when the process sets
 
 The package on this branch is `controlplane-identity` **0.15.0**. It requires
 Python 3.13 or newer and installs `fastapi>=0.135.0`, `httpx>=0.28.1`,
-`pyjwt[crypto]>=2.10.1`, `eth-account>=0.13.0`, `eth-abi>=5.0.0`,
-`eth-utils>=5.0.0`, and `eth-keys>=0.7.0`. It is not on PyPI.
+and `pyjwt[crypto]>=2.10.1`. It is not on PyPI. Add the `wallet` extra on
+the same repository or wheel requirement when using
+`controlplane_identity.wallet.BaseWalletVerifier`.
 
 Work from this tree with uv 0.11.26 (the version CI installs):
 
 ```sh
 git clone https://github.com/hyperme-sh/controlplane-identity.git
 cd controlplane-identity
-uv sync --frozen
+uv sync --frozen --extra wallet
 ```
 
 The accepted stable wheel is package **0.24.0**, published on the
@@ -157,7 +158,7 @@ in this source tree:
   enforcement off, because the installed code never reads it.
 
 The examples below use functions that exist on this tree and on the `v0.24.0`
-tag. Run them with `uv run python` from the clone after the configuration
+tag. Run them with `uv run --extra wallet python` from the clone after the configuration
 object exists. Hypermesh services get that object from `controlplane_api.config`,
 which already calls `configure_identity`. A standalone program supplies its own:
 
