@@ -18,6 +18,8 @@ by the separate compatibility package and are not part of this distribution.
 
 ## Base wallet proof verifier
 
+Install `controlplane-identity` with the `wallet` extra to use this verifier.
+
 `controlplane_identity.wallet.BaseWalletVerifier` verifies EIP-191 personal-sign
 proofs against one operator-configured Base chain: 8453 or 84532. It checks the RPC
 chain ID and pins contract reads and calls to one block. EOAs use signature

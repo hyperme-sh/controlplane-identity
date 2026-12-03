@@ -241,13 +241,17 @@ name = "controlplane-identity"
 version = "0.15.0"
 source = { editable = "." }
 dependencies = [
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "pyjwt", extra = ["crypto"] },
+]
+
+[package.optional-dependencies]
+wallet = [
     { name = "eth-abi" },
     { name = "eth-account" },
     { name = "eth-keys" },
     { name = "eth-utils" },
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "pyjwt", extra = ["crypto"] },
 ]
 
 [package.dev-dependencies]
@@ -258,14 +262,15 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "eth-abi", specifier = ">=5.0.0" },
-    { name = "eth-account", specifier = ">=0.13.0" },
-    { name = "eth-keys", specifier = ">=0.7.0" },
-    { name = "eth-utils", specifier = ">=5.0.0" },
+    { name = "eth-abi", marker = "extra == 'wallet'", specifier = ">=5.0.0" },
+    { name = "eth-account", marker = "extra == 'wallet'", specifier = ">=0.13.0" },
+    { name = "eth-keys", marker = "extra == 'wallet'", specifier = ">=0.7.0" },
+    { name = "eth-utils", marker = "extra == 'wallet'", specifier = ">=5.0.0" },
     { name = "fastapi", specifier = ">=0.135.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "pyjwt", extras = ["crypto"], specifier = ">=2.10.1" },
 ]
+provides-extras = ["wallet"]
 
 [package.metadata.requires-dev]
 dev = [
