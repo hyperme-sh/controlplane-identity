@@ -22,7 +22,7 @@ helper. Unconfigured calls raise `RuntimeError`. Hypermesh does this from
 `controlplane-api` settings at process start. The library runs inside that
 process.
 
-This section describes the source tree on this branch, package **0.15.0**.
+This section describes the source tree on this branch, package **0.16.0**.
 The published `v0.24.0` wheel is an earlier build. Interactive age confirmation
 and account retirement, both described below, are in this tree and absent from
 that wheel. The install section lists the exact checks.
@@ -113,7 +113,7 @@ older Auth credentials only when the process sets
 
 ## Practical use
 
-The package on this branch is `controlplane-identity` **0.15.0**. It requires
+The package on this branch is `controlplane-identity` **0.16.0**. It requires
 Python 3.13 or newer and installs `fastapi>=0.135.0`, `httpx>=0.28.1`,
 and `pyjwt[crypto]>=2.10.1`. It is not on PyPI. Add the `wallet` extra on
 the same repository or wheel requirement when using
@@ -378,7 +378,7 @@ distributions as the `tested-dist` artifact (90-day retention).
 
 ## Release and versioning
 
-This branch packages `controlplane-identity` **0.15.0**. The import contract
+This branch packages `controlplane-identity` **0.16.0**. The import contract
 in `contracts/identity.json` is version **1.0.0**. The
 [`v0.24.0`](https://github.com/hyperme-sh/controlplane-identity/releases/tag/v0.24.0)
 GitHub release is the accepted stable wheel (package 0.24.0). Automatic
