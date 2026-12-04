@@ -8,7 +8,7 @@ version = "0.16.0"
 requires-python = ">=3.13"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-dependencies = ["fastapi>=0.135.0", "httpx>=0.28.1", "pyjwt[crypto]>=2.10.1"]
+dependencies = ["fastapi>=0.165.0", "httpx>=0.29.0", "pyjwt[crypto]>=2.15.1"]
 
 [project.optional-dependencies]
 wallet = ["eth-account>=0.13.0", "eth-abi>=5.0.0", "eth-utils>=5.0.0", "eth-keys>=0.7.0"]
@@ -17,7 +17,7 @@ wallet = ["eth-account>=0.13.0", "eth-abi>=5.0.0", "eth-utils>=5.0.0", "eth-keys
 packages = ["src/controlplane_identity"]
 
 [dependency-groups]
-dev = ["pytest>=8.4.0", "pytest-asyncio>=1.2.0"]
+dev = ["pytest>=8.4.0", "pytest-asyncio>=1.5.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
