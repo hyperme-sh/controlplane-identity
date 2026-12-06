@@ -1,4 +1,5 @@
 """Canonical session namespaces and purpose separation for the coordinated cutover."""
+import time
 from types import SimpleNamespace
 import uuid
 
@@ -41,3 +42,29 @@ def test_canonical_claims_and_purpose_separation(monkeypatch, kind):
     claims["iss"] = issuer
     claims.pop("spanopticon_auth")
     assert decode(jwt.encode(claims, SECRET, algorithm="HS256")) is None
+
+
+@pytest.mark.parametrize(("kind", "decode"), [
+    ("tenant-session", tenant_session.try_decode_tenant_session_jwt),
+    ("api-key", api_key.try_decode_api_key_session_jwt),
+    ("host-setup", tenant_session.try_decode_host_setup_session),
+])
+def test_archived_panopticon_tokens_are_refused(monkeypatch, kind, decode):
+    monkeypatch.setattr(configuration, "_configured", SimpleNamespace(
+        usable_api_key_exchange_secret=lambda: SECRET,
+    ))
+    tenant_id = str(uuid.uuid4())
+    archived = {
+        "iss": f"https://panopticon.internal/{kind}",
+        "sub": str(uuid.uuid4()),
+        "exp": int(time.time()) + 300,
+        "tenant_id": tenant_id,
+        "https://panopticon.dev/tenant_id": tenant_id,
+    }
+    if kind == "host-setup":
+        archived.update(aud="hypermesh-host-setup", azp="hypermesh-host-setup", purpose="host_setup")
+    elif kind == "api-key":
+        archived.update(azp="controlplane-api-key", purpose="service", panopticon_auth="api_key")
+    else:
+        archived.update(azp="controlplane-frontend", purpose="interactive", panopticon_auth="tenant_session")
+    assert decode(jwt.encode(archived, SECRET, algorithm="HS256")) is None

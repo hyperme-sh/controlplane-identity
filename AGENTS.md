@@ -36,8 +36,8 @@ the same write credential; do not claim that they can.
 # Identity development
 
 Read README.md and docs/identity.md. Runtime code is in src/controlplane_identity.
-Public module contracts are in contracts/identity.json. Legacy api.* aliases are
-owned by the separate compatibility package, not this distribution.
+Public module contracts are in contracts/identity.json. The controlplane-core
+package owns the api.* module aliases.
 
 Run bash scripts/check-package.sh. Source and fresh external-wheel tests must
 pass; wheel runtime files must match source. Keep authentication scope, token

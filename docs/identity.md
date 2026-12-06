@@ -12,9 +12,10 @@ host-setup purpose checks are preserved. Unconfigured operations fail rather tha
 using credential defaults. The `controlplane_api.config` (also aliased as `api.core.config`) performs this binding
 for current services.
 
-Legacy modules alias the shared implementation, preserving module monkeypatches,
-validator caches and callers that still use `api.*`. These aliases are supplied
-by the separate compatibility package and are not part of this distribution.
+The `api.*` module aliases are maintained in `controlplane-core`. Identity
+accepts only the current token namespaces for API-key, tenant and host setup
+sessions. Services require users or hosts with archived Panopticon tokens to
+obtain a current session.
 
 ## Base wallet proof verifier
 

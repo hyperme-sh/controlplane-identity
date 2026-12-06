@@ -106,10 +106,7 @@ Public module shapes are recorded in `contracts/identity.json` (contract
 version `1.0.0`, independent of the package version). Verification details are
 in [docs/identity.md](docs/identity.md). Legacy `api.*` import paths live in
 [`controlplane-core`](https://github.com/hyperme-sh/controlplane-core), not in
-this wheel. The optional
-[`controlplane-legacy-auth-bridge`](compatibility/README.md) package accepts
-older Auth credentials only when the process sets
-`CONTROLPLANE_ACCEPT_LEGACY_AUTH=1`.
+this wheel. The shared verifiers reject archived Panopticon Auth credentials.
 
 ## Practical use
 
