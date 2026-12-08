@@ -7,7 +7,7 @@ if (( $# > 1 )) || [[ ${1:-} != "" && ${1:-} != "--verify-candidate" ]]; then
   exit 2
 fi
 uv lock --check
-uv sync --frozen --extra wallet
+uv sync --frozen --no-build --extra wallet
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 uv run --no-sync pytest --junitxml="$scratch/source.xml"
