@@ -238,7 +238,7 @@ wheels = [
 
 [[package]]
 name = "controlplane-identity"
-version = "0.16.0"
+version = "0.16.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
