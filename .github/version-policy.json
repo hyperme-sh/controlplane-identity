@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "versions": {
-    "pyproject.toml": "0.16.0"
+    "pyproject.toml": "0.16.1"
   },
   "restorations": [
     {
@@ -45,7 +45,7 @@
     "controlplane-sdk": "0.2.0",
     "hypermesh-gateway-service": "0.1.0",
     "controlplane-api": "0.23.0",
-    "controlplane-identity": "0.16.0",
+    "controlplane-identity": "0.16.1",
     "hypermesh-orchestrator": "0.1.0",
     "hypermesh": "0.1.0",
     "controlplane-keycloak-checks": "0.1.0",

@@ -25,6 +25,17 @@ def claims(config):
             'entra_tenant_id': entra['tenant_id'], 'entra_object_id': entra['object_id'], 'sub': 'opaque-person'}
 
 
+@pytest.mark.parametrize('key', [
+    'axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY.T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU',  # Valid P-256 generator
+    'A' * 64 + '.' + 'A' * 64,  # Correct width, off curve
+])
+def test_unsupported_startup_signing_point_is_rejected(key):
+    binding = mapping()['binding']
+    binding['sea_public_key'] = key
+    with pytest.raises(InvalidBinding):
+        canonical_binding(json.dumps(binding).encode())
+
+
 def test_normalization_snapshots_nested_values_and_separates_grants():
     source = mapping()
     source['binding']['organizations']['fyberlabs']['roles'].reverse()
@@ -169,7 +180,7 @@ def test_canonical_binding_rejects_ambiguous_keys_and_scopes():
     variants = []
     for field, value in [('tenant_id', None), ('issuer', 'https://login.microsoftonline.com/common/v2.0')]:
         doc = copy.deepcopy(original); doc['entra'][field] = value; variants.append(doc)
-    for key in ['', original['sea_public_key'].replace('wpY.', 'wpZ.')]:
+    for key in ['', original['sea_public_key'] + '=']:
         doc = copy.deepcopy(original); doc['sea_public_key'] = key; variants.append(doc)
     doc = copy.deepcopy(original)
     doc['organizations']['fyberlabs']['organization_id'] = doc['organizations']['hyperme.sh']['organization_id']
