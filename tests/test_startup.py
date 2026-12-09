@@ -180,7 +180,7 @@ def test_canonical_binding_rejects_ambiguous_keys_and_scopes():
     variants = []
     for field, value in [('tenant_id', None), ('issuer', 'https://login.microsoftonline.com/common/v2.0')]:
         doc = copy.deepcopy(original); doc['entra'][field] = value; variants.append(doc)
-    for key in ['', original['sea_public_key'].replace('wpY.', 'wpZ.')]:
+    for key in ['', original['sea_public_key'] + '=']:
         doc = copy.deepcopy(original); doc['sea_public_key'] = key; variants.append(doc)
     doc = copy.deepcopy(original)
     doc['organizations']['fyberlabs']['organization_id'] = doc['organizations']['hyperme.sh']['organization_id']
