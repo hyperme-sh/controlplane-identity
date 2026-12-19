@@ -11,9 +11,12 @@ and a version/hash index, but no third-party source archives. Missing license
 texts fail preparation. The image is inspected across every layer for hosted
 content and secrets; offline checks compare installed runtime and legal bytes.
 This is a library image with an informational default command, not an identity
-server. Successful main CI publishes the qualified image to the moving `runtime:test`
-channel, pulls it back, and verifies its exact image identity. Serialized
-publication skips stale main revisions using an authenticated fixed-endpoint lookup.
+server. Successful main CI publishes the qualified image as `runtime:latest` and an
+immutable `runtime:sha-<revision>` tag when the commit is the current main tip,
+pulls each pushed tag back, and verifies its exact image identity. Reruns reuse an
+existing `sha-<revision>` tag when it already points at the qualified image.
+Serialized publication skips stale main revisions using an authenticated fixed-endpoint
+lookup.
 
 Reachable history scanning includes fetched origin branches, tags and HEAD,
 including bounded ZIP/wheel members. Old code is never executed. Deleted or
@@ -21,7 +24,8 @@ hidden refs, external archives and remote LFS data are outside this scan. Findin
 remain a review queue, not publication clearance. Secret exceptions must bind
 exact bytes and scanner coordinates; no history is rewritten.
 
-GHCR uses the moving TEST channel. Integration/e2e remains nightly.
+GHCR identifies builds with `:latest` and immutable `sha-<revision>` tags.
+Integration/e2e remains nightly.
 No Actions uploads, visibility changes or manual releases are introduced.
 
 Initial CI reviewed 348 reachable commit/tag/blob objects with zero hosted-content

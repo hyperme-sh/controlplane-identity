@@ -1,6 +1,6 @@
 # Releasing controlplane-identity
 
-This repository has no package or wheel distribution and no standalone container image. Service releases are the container images of the consuming services, tagged with channel or version tags only.
+This repository has no package or wheel distribution. The prepared GHCR library image is tagged `:latest` and `sha-<revision>` on main; consuming services publish their own container images per shared infra rules.
 
 Pull-request version policy still checks the declared version line. The owner version policy also runs on tag pushes. The former package release-channel workflow has been removed.
 
