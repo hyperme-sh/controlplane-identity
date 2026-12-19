@@ -6,6 +6,10 @@ import subprocess
 
 REGISTRY_IMAGE = 'ghcr.io/hyperme-sh/controlplane-identity/runtime'
 IMMUTABLE_PREFIX = 'sha-'
+_TAG_ABSENT = re.compile(
+    r'manifest\s+unknown|name\s+unknown|(?:tag|manifest).{0,40}not\s+found',
+    re.IGNORECASE,
+)
 
 
 def publication_plan(revision, image_id):
@@ -26,17 +30,47 @@ def _inspect_local(image_ref, run):
     return inspected
 
 
-def _remote_matches(image_id, target, run):
-    pull = run(['docker', 'pull', target], capture_output=True, text=True)
-    if pull.returncode != 0:
+def _pull_tag_absent(pull_result):
+    if pull_result.returncode == 0:
         return False
+    stderr = getattr(pull_result, 'stderr', None) or ''
+    stdout = getattr(pull_result, 'stdout', None) or ''
+    text = stderr + '\n' + stdout
+    return _TAG_ABSENT.search(text) is not None
+
+
+def _immutable_remote_state(image_id, target, run):
+    """Reuse existing immutable tag, allow publish when absent, fail closed otherwise."""
+    pull = run(['docker', 'pull', target], capture_output=True, text=True)
+    if pull.returncode == 0:
+        try:
+            remote = _inspect_local(target, run)
+        finally:
+            run(['docker', 'image', 'rm', target], check=False)
+        if remote['Id'] != image_id:
+            raise ValueError('Immutable tag already points to a different image')
+        return 'reuse'
+    if _pull_tag_absent(pull):
+        return 'publish'
+    stderr = getattr(pull, 'stderr', None) or ''
+    stdout = getattr(pull, 'stdout', None) or ''
+    detail = (stderr or stdout or f'docker pull exited {pull.returncode}').strip()
+    raise RuntimeError(f'Immutable tag lookup failed closed: {detail}')
+
+
+def _publish_target(plan, target, run):
     try:
-        remote = _inspect_local(target, run)
+        run(['docker', 'tag', plan['image_id'], target], check=True)
+        run(['docker', 'push', target], check=True)
+        run(['docker', 'pull', target], check=True)
+        published = _inspect_local(target, run)
+        if published['Id'] != plan['image_id']:
+            raise ValueError('Published tag differs from qualified image')
+        print(json.dumps({'published': target, 'image_id': published['Id'],
+                          'registry_digests': published.get('RepoDigests', []),
+                          'revision': plan['revision']}))
     finally:
         run(['docker', 'image', 'rm', target], check=False)
-    if remote['Id'] != image_id:
-        raise ValueError('Immutable tag already points to a different image')
-    return True
 
 
 def publish(plan, run=subprocess.run):
@@ -44,25 +78,16 @@ def publish(plan, run=subprocess.run):
     if (inspected['Id'] != plan['image_id'] or
             inspected['Config'].get('Labels', {}).get('org.opencontainers.image.revision') != plan['revision']):
         raise ValueError('Qualified image identity or revision changed')
+    immutable_state = _immutable_remote_state(plan['image_id'], plan['immutable_target'], run)
     for target in plan['targets']:
-        try:
-            if target == plan['immutable_target'] and _remote_matches(plan['image_id'], target, run):
+        if target == plan['immutable_target']:
+            if immutable_state == 'reuse':
                 remote = _inspect_local(plan['image_id'], run)
                 print(json.dumps({'reused': target, 'image_id': remote['Id'],
                                   'registry_digests': remote.get('RepoDigests', []),
                                   'revision': plan['revision']}))
                 continue
-            run(['docker', 'tag', plan['image_id'], target], check=True)
-            run(['docker', 'push', target], check=True)
-            run(['docker', 'pull', target], check=True)
-            published = _inspect_local(target, run)
-            if published['Id'] != plan['image_id']:
-                raise ValueError('Published tag differs from qualified image')
-            print(json.dumps({'published': target, 'image_id': published['Id'],
-                              'registry_digests': published.get('RepoDigests', []),
-                              'revision': plan['revision']}))
-        finally:
-            run(['docker', 'image', 'rm', target], check=False)
+        _publish_target(plan, target, run)
 
 
 if __name__ == '__main__':
