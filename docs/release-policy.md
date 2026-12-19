@@ -5,17 +5,12 @@ the tracked version policy on pull requests, main updates and tag pushes.
 Patch versions advance independently and preserve the accepted package contract.
 
 Use the immutable version tag to identify a release and the whole-artifact digest
-to verify the published bytes. See [Releasing](releasing.md) for this repository's
-publication channels.
+to verify the published bytes. See [Releasing](releasing.md) for GHCR tagging on main.
 
 Spanopticon consumes published component artifacts in its own [release and
 qualification flow](https://github.com/hyperme-sh/spanopticon/blob/main/docs/releases.md).
 
-Do not add required reviewers, branch protections, approval rulesets, environment
-approvals, CODEOWNERS approval requirements, or release/deployment approval gates
-unless the user explicitly requests that specific change. This includes production
-releases. Automated tests and advisory reviews are welcome; human approval
-prerequisites are not. GitHub plan upgrades are not release-adoption prerequisites.
+Standing collaboration and release rules: [FyberLabs/infra/AGENTS.md](https://github.com/FyberLabs/infra/blob/main/AGENTS.md).
 
 ## Artifact qualification
 

@@ -411,12 +411,13 @@ without inherited Git or registry credentials. The frozen dependencies must be
 available from public registries. Source, installed-wheel and rebuilt-source
 checks validate each current build. Results remain in the CI job logs.
 
-Distribution preparation follows FyberLabs/infra#993: GHCR containers, moving
-TEST channels and nightly integration/e2e. This library has no standalone service
-entrypoint. Owner/dependency notices, reachable-history scanning and GHCR consumer-image
-preparation run in CI. Retained GHCR versions are inventoried and inspected; qualified main builds
-publish to the moving `runtime:test` channel. No source archives are bundled or downloaded for
-redistribution. Versions, visibility and authentication behavior are unchanged.
+Distribution preparation follows FyberLabs/infra#993: GHCR containers, `:latest`
+plus immutable `sha-<revision>` tags, and nightly integration/e2e. This library has
+no standalone service entrypoint. Owner/dependency notices, reachable-history scanning
+and GHCR consumer-image preparation run in CI. Retained GHCR versions are inventoried and
+inspected; qualified main builds publish `:latest` and `sha-<revision>` when the commit is
+the current main tip. No source archives are bundled or downloaded for redistribution.
+Versions, visibility and authentication behavior are unchanged.
 
 The [publication record](docs/publication/README.md) describes owner and dependency
 notices, the prepared GHCR consumer image, and reachable-history checks.
@@ -425,6 +426,7 @@ notices, the prepared GHCR consumer image, and reachable-history checks.
 
 CI qualifies the current build. Historical registry image reviews have been retired.
 
-Container builds and CI select images by version or channel tag. CI checks
+Container builds and CI select images by version tag (including `:latest` and `sha-<revision>`).
+CI checks
 Dockerfiles, Compose files, and workflow image declarations for digest selectors.
 A resolved digest may be recorded as provenance.
