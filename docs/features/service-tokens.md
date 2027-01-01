@@ -49,3 +49,4 @@ Keycloak maps the requested scopes to a single audience. The returned
 access token is verified before use. Concurrent requests share refreshes
 per audience and scope set. Refresh starts on demand 31–40 seconds before
 expiry and the request deadline includes token acquisition and retry.
+A shared refresh runs for at most five seconds. Each waiter retains its own shorter or longer request deadline.

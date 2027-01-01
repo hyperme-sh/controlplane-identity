@@ -179,3 +179,30 @@ async def test_token_endpoint_failure_and_deadline():
         with pytest.raises(ServiceUnavailable):
             await call(client, sender, deadline=asyncio.get_running_loop().time()-1)
         sender.assert_not_called()
+
+
+async def test_waiters_have_independent_deadlines(validator, signer):
+    started = asyncio.Event()
+    release = asyncio.Event()
+    exchanges = []
+
+    async def exchange(request):
+        exchanges.append(request)
+        started.set()
+        await release.wait()
+        return httpx.Response(200, json=dict(access_token=token(signer), token_type="Bearer", expires_in=300))
+
+    async def send(value, request_id):
+        return httpx.Response(200)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(exchange)) as http:
+        client = ServiceTokenClient(http=http, **client_options(ec.generate_private_key(ec.SECP384R1())))
+        deadline = asyncio.get_running_loop().time() + 0.2
+        short = asyncio.create_task(call(client, send, deadline=deadline))
+        await asyncio.wait_for(started.wait(), 2)
+        long = asyncio.create_task(call(client, send))
+        with pytest.raises(ServiceUnavailable):
+            await short
+        release.set()
+        assert (await long).status_code == 200
+        assert len(exchanges) == 1

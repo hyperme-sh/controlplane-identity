@@ -41,7 +41,7 @@ def _issuer(value: str) -> str:
                 and not re.search(r"[\\\s\x00-\x1f]", value)):
             return value
     except (TypeError, ValueError):
-        pass
+        raise ValueError("Missing or invalid KEYCLOAK_ISSUER") from None
     raise ValueError("Missing or invalid KEYCLOAK_ISSUER")
 
 
@@ -165,11 +165,11 @@ class ServiceTokenClient:
             self._key, algorithm="ES384", headers={"kid": self._kid},
         )
 
-    async def _exchange(self, target, deadline: float) -> _Token:
+    async def _exchange(self, target) -> _Token:
         audience, scopes = target
         started = time.monotonic()
         try:
-            async with asyncio.timeout_at(deadline):
+            async with asyncio.timeout(5):
                 response = await self._http.post(
                     self._keys.issuer + "/protocol/openid-connect/token",
                     follow_redirects=False, auth=None,
@@ -202,14 +202,14 @@ class ServiceTokenClient:
         finally:
             self._pending.pop(target, None)
 
-    async def _token(self, target, deadline, rejected=None):
+    async def _token(self, target, rejected=None):
         cached = self._tokens.get(target)
         if cached is rejected:
             self._tokens.pop(target, None)
         elif cached and time.monotonic() < cached.refresh_at:
             return cached
         if target not in self._pending:
-            task = asyncio.create_task(self._exchange(target, deadline))
+            task = asyncio.create_task(self._exchange(target))
             self._pending[target] = task
             # A caller may time out while another still awaits this refresh.
             task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
@@ -228,12 +228,12 @@ class ServiceTokenClient:
         target = (audience, scopes)
         try:
             async with asyncio.timeout_at(deadline):
-                first = await self._token(target, deadline)
+                first = await self._token(target)
                 response = await send(first.value, request_id)
                 if response.status_code != 401:
                     return response
                 await response.aclose()
-                second = await self._token(target, deadline, rejected=first)
+                second = await self._token(target, rejected=first)
                 response = await send(second.value, request_id)
                 if response.status_code == 401 and self._tokens.get(target) is second:
                     self._tokens.pop(target, None)
