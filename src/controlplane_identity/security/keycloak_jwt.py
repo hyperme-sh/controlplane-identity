@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from functools import lru_cache
+from functools import cached_property, lru_cache
+
+from .service_tokens import ServiceKeys
 
 import jwt
 from jwt import InvalidTokenError, PyJWKClient
@@ -94,6 +96,23 @@ class KeycloakJWTValidator:
         require_open_account(payload)
         require_original_run(payload)
         return payload
+
+    @cached_property
+    def _service_keys(self) -> ServiceKeys:
+        return ServiceKeys(self._issuer, self._jwks_url)
+
+    def validate_service_token_sync(
+        self, token: str, *, audience: str, client_id: str, scopes: frozenset[str]
+    ) -> dict[str, object]:
+        """Use receiver policy, never the interactive client or audience lists."""
+        return self._service_keys.validate(token, audience=audience, client_id=client_id, scopes=scopes)
+
+    async def validate_service_token(
+        self, token: str, *, audience: str, client_id: str, scopes: frozenset[str]
+    ) -> dict[str, object]:
+        return await asyncio.to_thread(
+            self.validate_service_token_sync, token, audience=audience, client_id=client_id, scopes=scopes
+        )
 
     def validate_closure_operator_sync(
         self, token: str, *, client_ids: frozenset[str]

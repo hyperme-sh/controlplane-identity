@@ -1186,6 +1186,80 @@
             ],
             "returns": "dict[str, object]"
           },
+          "validate_service_token": {
+            "decorators": [],
+            "kind": "async-function",
+            "parameters": [
+              {
+                "annotation": null,
+                "default": null,
+                "kind": "positional",
+                "name": "self"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "positional",
+                "name": "token"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "audience"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "client_id"
+              },
+              {
+                "annotation": "frozenset[str]",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "scopes"
+              }
+            ],
+            "returns": "dict[str, object]"
+          },
+          "validate_service_token_sync": {
+            "decorators": [],
+            "kind": "function",
+            "parameters": [
+              {
+                "annotation": null,
+                "default": null,
+                "kind": "positional",
+                "name": "self"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "positional",
+                "name": "token"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "audience"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "client_id"
+              },
+              {
+                "annotation": "frozenset[str]",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "scopes"
+              }
+            ],
+            "returns": "dict[str, object]"
+          },
           "validate_sync": {
             "decorators": [],
             "kind": "function",
@@ -1217,6 +1291,129 @@
         "annotation": null,
         "default": "25ebc2ac7900ccd24c4f9f12ed5711f7b0d22654391187159e4927a947f30f65",
         "kind": "attribute"
+      }
+    },
+    "controlplane_identity.security.service_tokens": {
+      "ServiceTokenClient": {
+        "bases": [],
+        "decorators": [],
+        "kind": "class",
+        "members": {
+          "__init__": {
+            "decorators": [],
+            "kind": "function",
+            "parameters": [
+              {
+                "annotation": null,
+                "default": null,
+                "kind": "positional",
+                "name": "self"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "issuer"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "jwks_url"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "client_id"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "kid"
+              },
+              {
+                "annotation": "bytes",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "private_key"
+              },
+              {
+                "annotation": "httpx.AsyncClient",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "http"
+              }
+            ],
+            "returns": "None"
+          },
+          "request": {
+            "decorators": [],
+            "kind": "async-function",
+            "parameters": [
+              {
+                "annotation": null,
+                "default": null,
+                "kind": "positional",
+                "name": "self"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "audience"
+              },
+              {
+                "annotation": "frozenset[str]",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "scopes"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "request_id"
+              },
+              {
+                "annotation": "float",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "deadline"
+              },
+              {
+                "annotation": "Callable[[str, str], Awaitable[httpx.Response]]",
+                "default": null,
+                "kind": "keyword-only",
+                "name": "send"
+              }
+            ],
+            "returns": "httpx.Response"
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "bases": [
+          "HTTPException"
+        ],
+        "decorators": [],
+        "kind": "class",
+        "members": {
+          "__init__": {
+            "decorators": [],
+            "kind": "function",
+            "parameters": [
+              {
+                "annotation": null,
+                "default": null,
+                "kind": "positional",
+                "name": "self"
+              }
+            ],
+            "returns": "None"
+          }
+        }
       }
     },
     "controlplane_identity.security.tenant_session_jwt": {
