@@ -206,3 +206,31 @@ async def test_waiters_have_independent_deadlines(validator, signer):
         release.set()
         assert (await long).status_code == 200
         assert len(exchanges) == 1
+
+
+@pytest.mark.parametrize("jwk", [True, False])
+async def test_configured_service_client(monkeypatch, jwk, tmp_path):
+    from controlplane_identity.security.service_tokens import configured_client
+    from fastapi import HTTPException
+
+    key = ec.generate_private_key(ec.SECP384R1())
+    value = jwt.algorithms.ECAlgorithm.to_jwk(key) if jwk else base64.b64encode(key.private_bytes(
+        serialization.Encoding.DER, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())).decode()
+    monkeypatch.setenv("KEYCLOAK_ISSUER", ISSUER)
+    monkeypatch.setenv("KEYCLOAK_JWKS_URL", CERTS)
+    monkeypatch.setenv("KEYCLOAK_CLIENT_KEY_ID", "service-1")
+    setting = "TEST_CALLER_KEY"
+    monkeypatch.setenv(setting, "invalid")
+    with pytest.raises(HTTPException) as exc:
+        configured_client(CLIENT, setting)
+    assert exc.value.status_code == 503 and setting in exc.value.detail
+    if jwk:
+        monkeypatch.setenv(setting, value)
+    else:
+        path = tmp_path / "service"
+        path.write_text(value)
+        monkeypatch.delenv(setting)
+        monkeypatch.setenv(setting + "_FILE", str(path))
+    client = configured_client(CLIENT, setting)
+    assert configured_client(CLIENT, setting) is client
+    assert client._key.public_key().public_numbers() == key.public_key().public_numbers()

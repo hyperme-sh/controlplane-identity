@@ -240,3 +240,51 @@ class ServiceTokenClient:
                 return response
         except TimeoutError:
             raise ServiceUnavailable() from None
+
+
+def _service_key(setting: str) -> bytes:
+    import base64
+    import os
+    from pathlib import Path
+    from cryptography.hazmat.primitives import serialization
+
+    raw = os.environ.get(setting, "").strip()
+    filename = os.environ.get(setting + "_FILE", "").strip()
+    if bool(raw) == bool(filename):
+        raise ValueError(f"Supply exactly one of {setting} or {setting}_FILE")
+    try:
+        if filename:
+            raw = Path(filename).read_text().strip()
+        if raw.startswith("{"):
+            key = jwt.algorithms.ECAlgorithm.from_jwk(raw)
+        else:
+            key = serialization.load_der_private_key(base64.b64decode(raw, validate=True), None)
+        if not isinstance(key, ec.EllipticCurvePrivateKey) or not isinstance(key.curve, ec.SECP384R1):
+            raise ValueError
+        return key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                 serialization.NoEncryption())
+    except (OSError, ValueError, KeyError, TypeError, jwt.PyJWTError, OverflowError):
+        raise ValueError(f"Invalid {setting}") from None
+
+
+def configured_client(client_id: str, key_setting: str) -> ServiceTokenClient:
+    """Share a token client in this service event loop until the worker restarts."""
+    import os
+
+    loop = asyncio.get_running_loop()
+    clients = getattr(loop, "_controlplane_service_clients", None)
+    if clients is None:
+        clients = {}
+        loop._controlplane_service_clients = clients
+    target = (client_id, key_setting)
+    if target not in clients:
+        try:
+            key = _service_key(key_setting)
+            clients[target] = ServiceTokenClient(
+                issuer=os.getenv("KEYCLOAK_ISSUER", ""), jwks_url=os.getenv("KEYCLOAK_JWKS_URL", ""),
+                client_id=client_id, kid=os.getenv("KEYCLOAK_CLIENT_KEY_ID", ""), private_key=key,
+                http=httpx.AsyncClient(trust_env=False, limits=httpx.Limits(max_keepalive_connections=0)),
+            )
+        except ValueError as error:
+            raise HTTPException(503, str(error)) from None
+    return clients[target]
