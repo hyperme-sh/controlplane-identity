@@ -12,15 +12,15 @@ import stat
 from urllib.parse import urlsplit
 from uuid import UUID
 
+from controlplane_identity.startup_organization_slugs import allowed_organization_slugs
+
 TEST_BROKER = 'startup-nightly'
 TEST_UPSTREAM = 'https://auth.test.hyperme.sh/realms/startup-nightly'
 TEST_ISSUER = 'https://auth.test.hyperme.sh/realms/controlplane'
 TEST_OPERATOR_EMAIL = 'owner@startup-nightly.invalid'
 PRODUCTION_PORTAL_ISSUER = 'https://auth.hyperme.sh/realms/controlplane'
-FYBERLABS_ONLY = frozenset(('fyberlabs',))
 
 MAX_BYTES = 16384
-ORGANIZATIONS = frozenset(('fyberlabs', 'tennesseewindage', 'hyperme.sh'))
 
 class InvalidBinding(ValueError):
     def __init__(self):
@@ -105,9 +105,15 @@ def canonical_binding(raw):
         organizations = doc['organizations']
         if type(organizations) is not dict:
             raise InvalidBinding()
-        scoped_owner = version == 1 and organizations.keys() == FYBERLABS_ONLY
+        scoped_owner = (
+            version == 1
+            and len(organizations) == 1
+            and next(iter(organizations.values()))["roles"] == ["owner"]
+        )
         if not scoped_owner:
-            fields(organizations, ORGANIZATIONS)
+            allowed = allowed_organization_slugs(os.environ.get("CONTROLPLANE_STARTUP_ORGANIZATION_SLUGS_PATH", ""))
+            if set(organizations) - allowed:
+                raise InvalidBinding()
         ids = set()
         for organization in organizations.values():
             fields(organization, ('tenant_id', 'organization_id', 'roles'))
@@ -132,8 +138,7 @@ def canonical_binding(raw):
         if version == 2 and doc['keycloak_admin'] != {'realm': 'controlplane', 'enabled': False}:
             raise InvalidBinding()
         if scoped_owner and (
-            organizations['fyberlabs']['roles'] != ['owner']
-            or any(doc['platform_admin'].values())
+            any(doc['platform_admin'].values())
             or doc['keycloak_admin'] != {'realm': 'controlplane', 'enabled': False}
         ):
             raise InvalidBinding()
@@ -210,11 +215,14 @@ def validate(value):
         if binding['version'] == 2 and (issuer != TEST_ISSUER or owner['network_id'] != 'hyperme.sh'
                 or owner['profile']['email'] != TEST_OPERATOR_EMAIL):
             raise InvalidBinding()
-        if binding['organizations'].keys() == FYBERLABS_ONLY and (
-            owner['network_id'] != 'hyperme.sh'
+        sole_slug = None
+        if len(binding["organizations"]) == 1:
+            sole_slug = next(iter(binding["organizations"]))
+        if sole_slug is not None and binding["organizations"][sole_slug]["roles"] == ["owner"] and (
+            owner["network_id"] != "hyperme.sh"
             or issuer != PRODUCTION_PORTAL_ISSUER
-            or audience != 'controlplane-frontend'
-            or binding['organizations']['fyberlabs']['tenant_id'] != owner['tenant_id']
+            or audience != "controlplane-frontend"
+            or binding["organizations"][sole_slug]["tenant_id"] != owner["tenant_id"]
         ):
             raise InvalidBinding()
         doc['binding'] = binding

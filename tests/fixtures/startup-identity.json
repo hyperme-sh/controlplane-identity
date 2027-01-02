@@ -1,61 +1,53 @@
 {
-  "schema_version": 1,
   "binding": {
-    "version": 1,
     "entra": {
-      "tenant_id": "00000000-0000-4000-8000-000000000101",
-      "object_id": "00000000-0000-4000-8000-000000000102",
+      "audience": "00000000-0000-4000-8000-000000000104",
+      "broker": "startup-microsoft",
       "issuer": "https://login.microsoftonline.com/00000000-0000-4000-8000-000000000101/v2.0",
-      "audience": "00000000-0000-4000-8000-000000000103",
-      "subject": "isolated-entra-subject",
-      "broker": "startup-entra"
+      "object_id": "00000000-0000-4000-8000-000000000102",
+      "subject": "synthetic-upstream-subject",
+      "tenant_id": "00000000-0000-4000-8000-000000000101"
     },
-    "sea_public_key": "qofKIr6LBTeOscce8yCtdG4dO2KLp5uYWfdB4IJUKjhVAvJdv1UpbDpUXjhydgq3.NhfeSpYmLG9dnpi_kpLcKfj0Hb0omhR86doxE7XwuMAKYLHOHX6BnXpDHXyQ6g5f",
+    "keycloak_admin": {
+      "enabled": false,
+      "realm": "isolated"
+    },
     "organizations": {
-      "fyberlabs": {
-        "tenant_id": "00000000-0000-4000-8000-000000000104",
-        "organization_id": "00000000-0000-4000-8000-000000000110",
+      "example": {
+        "organization_id": "00000000-0000-4000-8000-000000000200",
         "roles": [
           "admin",
           "owner"
-        ]
-      },
-      "tennesseewindage": {
-        "tenant_id": "00000000-0000-4000-8000-000000000104",
-        "organization_id": "00000000-0000-4000-8000-000000000111",
-        "roles": [
-          "admin",
-          "owner"
-        ]
+        ],
+        "tenant_id": "00000000-0000-4000-8000-000000000103"
       },
       "hyperme.sh": {
-        "tenant_id": "00000000-0000-4000-8000-000000000104",
-        "organization_id": "00000000-0000-4000-8000-000000000112",
+        "organization_id": "00000000-0000-4000-8000-000000000202",
         "roles": [
           "admin",
           "owner"
-        ]
+        ],
+        "tenant_id": "00000000-0000-4000-8000-000000000103"
       }
     },
     "platform_admin": {
-      "spanopticon": true,
-      "hyperme.sh": false
+      "hyperme.sh": false,
+      "spanopticon": true
     },
-    "keycloak_admin": {
-      "realm": "isolated",
-      "enabled": false
-    }
+    "sea_public_key": "qofKIr6LBTeOscce8yCtdG4dO2KLp5uYWfdB4IJUKjhVAvJdv1UpbDpUXjhydgq3.NhfeSpYmLG9dnpi_kpLcKfj0Hb0omhR86doxE7XwuMAKYLHOHX6BnXpDHXyQ6g5f",
+    "version": 1
   },
-  "binding_sha256": "bec27e86d52dfadb926afdda4186506de6c01e41ac8a44cf93af5917dbfab6cc",
+  "binding_sha256": "d67af111836d87fc59ab9873044d2853206aff42e7b626d27da9fcce6f9f0e4c",
   "owner": {
-    "tenant_id": "00000000-0000-4000-8000-000000000104",
+    "broker": {
+      "audience": "startup-isolated",
+      "issuer": "https://startup-issuer.example.invalid/realms/isolated"
+    },
     "network_id": "startup-isolated",
     "profile": {
-      "email": "startup@example.invalid"
+      "email": "startup-operator@example.invalid"
     },
-    "broker": {
-      "issuer": "https://startup.example.invalid/realms/isolated",
-      "audience": "s3rch-web"
-    }
-  }
+    "tenant_id": "00000000-0000-4000-8000-000000000103"
+  },
+  "schema_version": 1
 }
