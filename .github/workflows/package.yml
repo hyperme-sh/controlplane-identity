@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Queue main builds before qualification so a faster build cannot overtake one in progress.
+concurrency:
+  group: identity-package-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  queue: max
 jobs:
   package:
     runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "linux", "x64", "debrunner"]') || 'ubuntu-24.04' }}
@@ -42,3 +46,51 @@ jobs:
       - name: Remove build-local package output
         if: always()
         run: rm -rf -- "$RELEASE_ARTIFACT_DIR"
+
+  tag:
+    needs: package
+    if: github.event_name == 'push' && github.repository == 'hyperme-sh/controlplane-identity' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Create the next Identity patch tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=repos/hyperme-sh/controlplane-identity
+          version=$(gh api "$repo/contents/pyproject.toml?ref=$GITHUB_SHA" \
+            -H 'Accept: application/vnd.github.raw+json' |
+            python3 -I -c 'import sys,tomllib; print(tomllib.loads(sys.stdin.read())["project"]["version"])')
+          if [[ ! $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid Identity package version" >&2
+            exit 1
+          fi
+          prefix="v${version%.*}."
+          tags=$(gh api --paginate "$repo/tags?per_page=100" --jq '.[] | [.name, .commit.sha] | @tsv')
+          next=0
+          while read -r name revision; do
+            [[ $name == "$prefix"* ]] || continue
+            patch=${name#"$prefix"}
+            [[ $patch =~ ^(0|[1-9][0-9]*)$ ]] || continue
+            if [[ $revision == "$GITHUB_SHA" ]]; then
+              echo "Already tagged $name"
+              exit 0
+            fi
+            if (( patch >= next )); then
+              next=$((patch + 1))
+              latest=$revision
+            fi
+          done <<< "$tags"
+          # An old rerun must never become the newest patch.
+          if (( next > 0 )); then
+            status=$(gh api "$repo/compare/$latest...$GITHUB_SHA" --jq .status)
+            if [[ $status == behind ]]; then
+              echo "A newer revision has already been tagged"
+              exit 0
+            fi
+            [[ $status == ahead ]] || exit 1
+          fi
+          gh api --method POST "$repo/git/refs" -f "ref=refs/tags/$prefix$next" -f "sha=$GITHUB_SHA" --jq .ref
