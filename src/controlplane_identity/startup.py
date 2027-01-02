@@ -103,17 +103,17 @@ def canonical_binding(raw):
             if oidc['issuer'] != TEST_UPSTREAM or oidc['broker'] != TEST_BROKER or oidc['subject'] == oidc['broker_subject']:
                 raise InvalidBinding()
         organizations = doc['organizations']
-        if type(organizations) is not dict:
+        if type(organizations) is not dict or not organizations:
+            raise InvalidBinding()
+        allowed = allowed_organization_slugs(os.environ.get("CONTROLPLANE_STARTUP_ORGANIZATION_SLUGS_PATH", ""))
+        if set(organizations) - allowed:
             raise InvalidBinding()
         scoped_owner = (
             version == 1
             and len(organizations) == 1
-            and next(iter(organizations.values()))["roles"] == ["owner"]
+            and isinstance(next(iter(organizations.values())), dict)
+            and next(iter(organizations.values())).get("roles") == ["owner"]
         )
-        if not scoped_owner:
-            allowed = allowed_organization_slugs(os.environ.get("CONTROLPLANE_STARTUP_ORGANIZATION_SLUGS_PATH", ""))
-            if set(organizations) - allowed:
-                raise InvalidBinding()
         ids = set()
         for organization in organizations.values():
             fields(organization, ('tenant_id', 'organization_id', 'roles'))
