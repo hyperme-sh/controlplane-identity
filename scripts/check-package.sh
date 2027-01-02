@@ -70,3 +70,17 @@ if [[ -n "${TEST_EVIDENCE_DIR:-}" ]]; then
   mkdir -p "$TEST_EVIDENCE_DIR"
   cp "$scratch"/*.xml "$TEST_EVIDENCE_DIR/"
 fi
+
+# Qualify the standalone service-token module from both Git and the sdist.
+uv build --wheel service-tokens --out-dir "$scratch/standalone"
+uv build service-tokens --out-dir "$scratch/rebuilt-tokens"
+for dist in standalone rebuilt-tokens; do
+  uv pip install --python "$scratch/venv/bin/python" --no-deps --reinstall "$scratch/$dist"/*.whl
+  "$scratch/venv/bin/python" -I - <<'PY'
+from pathlib import Path
+import controlplane_service_tokens as tokens
+
+assert Path(tokens.__file__).read_bytes() == Path("src/controlplane_identity/security/service_tokens.py").read_bytes()
+assert callable(tokens.configured_client)
+PY
+done

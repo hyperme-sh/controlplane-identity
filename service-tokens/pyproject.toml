@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "controlplane-service-tokens"
+version = "0.16.1"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+dependencies = ["fastapi>=0.169.1", "httpx>=0.29.0", "pyjwt[crypto]>=2.15.1"]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["controlplane_service_tokens.py", "LICENSE", "NOTICE"]
+
+[tool.hatch.build.hooks.custom]

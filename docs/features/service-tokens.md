@@ -50,3 +50,18 @@ access token is verified before use. Concurrent requests share refreshes
 per audience and scope set. Refresh starts on demand 31–40 seconds before
 expiry and the request deadline includes token acquisition and retry.
 A shared refresh runs for at most five seconds. Each waiter retains its own shorter or longer request deadline.
+
+The worker calls `configured_client(client_id, key_setting)` inside its event
+loop. Supply KEYCLOAK_ISSUER, KEYCLOAK_JWKS_URL, KEYCLOAK_CLIENT_KEY_ID and
+either the named base64 PKCS#8 or private JWK setting or its _FILE path.
+Restart workers on rotation to replace cached clients. Invalid settings
+return 503 without key contents.
+
+### Standalone service callers
+
+Consumers that still require an earlier interactive Identity package can
+install the `service-tokens` Git subdirectory and import
+`controlplane_service_tokens`. The standalone wheel uses the same source
+as `controlplane_identity.security.service_tokens` and installs no files
+under the interactive package. CI compares both the direct wheel and the
+wheel rebuilt from its source archive against that module.

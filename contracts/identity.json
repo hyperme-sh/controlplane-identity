@@ -1414,6 +1414,25 @@
             "returns": "None"
           }
         }
+      },
+      "configured_client": {
+        "decorators": [],
+        "kind": "function",
+        "parameters": [
+          {
+            "annotation": "str",
+            "default": null,
+            "kind": "positional",
+            "name": "client_id"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "kind": "positional",
+            "name": "key_setting"
+          }
+        ],
+        "returns": "ServiceTokenClient"
       }
     },
     "controlplane_identity.security.tenant_session_jwt": {
