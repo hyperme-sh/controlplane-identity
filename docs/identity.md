@@ -107,3 +107,9 @@ Its separately keyed control path accepts only register/status/seal/retire.
 Configuration is restricted to canonical TEST API origins. Native handlers must
 check the bound tenant/subject and pass the current-context guard to any worker
 that may outlive a cancelled request. The adapter does not certify detached jobs.
+
+## Service identity
+
+[Service tokens](features/service-tokens.md) describes the dedicated receiver
+policy and the Keycloak client credentials caller. No interactive client grants
+or shared token settings change.
