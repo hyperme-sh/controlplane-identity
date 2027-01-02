@@ -235,3 +235,35 @@ def test_first_production_owner_is_limited_to_example():
     binding['platform_admin']['hyperme.sh'] = True
     with pytest.raises(InvalidBinding):
         binding_fingerprint(binding)
+
+
+def test_empty_and_unlisted_single_org_slugs_are_refused(monkeypatch):
+    monkeypatch.delenv('CONTROLPLANE_STARTUP_ORGANIZATION_SLUGS_PATH', raising=False)
+    empty = mapping()
+    empty['binding']['organizations'] = {}
+    with pytest.raises(InvalidBinding):
+        binding_fingerprint(empty['binding'])
+
+    unlisted = mapping()
+    org = next(iter(unlisted['binding']['organizations'].values()))
+    unlisted['binding']['organizations'] = {'unlisted-org': {**org, 'roles': ['owner']}}
+    unlisted['binding']['platform_admin'] = {'spanopticon': False, 'hyperme.sh': False}
+    unlisted['binding']['keycloak_admin'] = {'realm': 'controlplane', 'enabled': False}
+    with pytest.raises(InvalidBinding):
+        binding_fingerprint(unlisted['binding'])
+
+
+def test_organization_slugs_env_supports_multiple_packs_and_names_env_on_error(tmp_path):
+    from controlplane_identity.startup_organization_slugs import allowed_organization_slugs
+
+    pack_a = tmp_path / 'pack_a.json'
+    pack_b = tmp_path / 'pack_b.json'
+    pack_a.write_text('{"slugs": ["tenant-a"]}', encoding='utf-8')
+    pack_b.write_text('{"slugs": ["tenant-b"]}', encoding='utf-8')
+    allowed = allowed_organization_slugs(json.dumps([str(pack_a), str(pack_b)]))
+    assert {'example', 'hyperme.sh', 'tenant-a', 'tenant-b'} <= allowed
+
+    with pytest.raises(FileNotFoundError, match='CONTROLPLANE_STARTUP_ORGANIZATION_SLUGS_PATH'):
+        allowed_organization_slugs(str(tmp_path / 'missing.json'))
+    with pytest.raises(ValueError, match='CONTROLPLANE_STARTUP_ORGANIZATION_SLUGS_PATH'):
+        allowed_organization_slugs('[not-json')
