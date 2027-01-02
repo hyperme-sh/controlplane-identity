@@ -38,7 +38,7 @@ def test_unsupported_startup_signing_point_is_rejected(key):
 
 def test_normalization_snapshots_nested_values_and_separates_grants():
     source = mapping()
-    source['binding']['organizations']['fyberlabs']['roles'].reverse()
+    source['binding']['organizations']['example']['roles'].reverse()
     result = validate(source)
     assert result == mapping()
     source['binding']['platform_admin']['hyperme.sh'] = True
@@ -59,7 +59,7 @@ def test_normalization_snapshots_nested_values_and_separates_grants():
 @pytest.mark.parametrize('scope', [(), ('owner',), ('owner','profile'), ('owner','broker'),
                                   ('binding',), ('binding','entra'), ('binding','platform_admin'),
                                   ('binding','keycloak_admin'), ('binding','organizations'),
-                                  ('binding','organizations','fyberlabs')])
+                                  ('binding','organizations','example')])
 def test_closed_fields_at_every_level(scope):
     original = mapping()
     node = original
@@ -93,9 +93,9 @@ def test_closed_fields_at_every_level(scope):
     (('binding','entra','broker'), '../microsoft'),
     (('binding','platform_admin','spanopticon'), 1),
     (('binding','keycloak_admin','enabled'), 'true'),
-    (('binding','organizations','fyberlabs','roles'), []),
-    (('binding','organizations','fyberlabs','roles'), ['owner','owner']),
-    (('binding','organizations','fyberlabs','roles'), ['platform-admin']),
+    (('binding','organizations','example','roles'), []),
+    (('binding','organizations','example','roles'), ['owner','owner']),
+    (('binding','organizations','example','roles'), ['platform-admin']),
 ])
 def test_invalid_mapping_fields_are_redacted(path, value):
     config = mapping()
@@ -108,12 +108,12 @@ def test_invalid_mapping_fields_are_redacted(path, value):
 
 def test_binding_changes_need_a_new_matching_fingerprint():
     config = mapping()
-    config['binding']['organizations']['fyberlabs']['roles'] = ['owner']
+    config['binding']['organizations']['example']['roles'] = ['owner']
     with pytest.raises(InvalidBinding): validate(config)
     config['binding_sha256'] = binding_fingerprint(config['binding'])
-    assert validate(config)['binding']['organizations']['fyberlabs']['roles'] == ['owner']
+    assert validate(config)['binding']['organizations']['example']['roles'] == ['owner']
     # Cross-tenant scope is explicit data. Each owner must reject unsupported scopes before writes.
-    config['binding']['organizations']['fyberlabs']['tenant_id'] = config['binding']['entra']['tenant_id']
+    config['binding']['organizations']['example']['tenant_id'] = config['binding']['entra']['tenant_id']
     config['binding_sha256'] = binding_fingerprint(config['binding'])
     assert validate(config) == config
 
@@ -183,7 +183,7 @@ def test_canonical_binding_rejects_ambiguous_keys_and_scopes():
     for key in ['', original['sea_public_key'] + '=']:
         doc = copy.deepcopy(original); doc['sea_public_key'] = key; variants.append(doc)
     doc = copy.deepcopy(original)
-    doc['organizations']['fyberlabs']['organization_id'] = doc['organizations']['hyperme.sh']['organization_id']
+    doc['organizations']['example']['organization_id'] = doc['organizations']['hyperme.sh']['organization_id']
     variants.append(doc)
     for doc in variants:
         with pytest.raises(InvalidBinding): canonical_binding(json.dumps(doc).encode())
@@ -216,10 +216,10 @@ def test_synthetic_oidc_binding_requires_the_test_issuer_and_immutable_subject()
             validate(wrong)
 
 
-def test_first_production_owner_is_limited_to_fyberlabs():
+def test_first_production_owner_is_limited_to_example():
     config = mapping()
     binding = config['binding']
-    binding['organizations'] = {'fyberlabs': {**binding['organizations']['fyberlabs'], 'roles': ['owner']}}
+    binding['organizations'] = {'example': {**binding['organizations']['example'], 'roles': ['owner']}}
     binding['platform_admin'] = {'spanopticon': False, 'hyperme.sh': False}
     binding['keycloak_admin'] = {'realm': 'controlplane', 'enabled': False}
     config['owner']['broker'] = {'issuer': 'https://auth.hyperme.sh/realms/controlplane',
