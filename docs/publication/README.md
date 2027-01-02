@@ -1,6 +1,6 @@
 # Identity publication preparation
 
-The owner remains Apache-2.0, version 0.15.0. LICENSE and NOTICE are checked
+The package uses the Apache-2.0 license. LICENSE and NOTICE are checked
 against the source in original and rebuilt wheels. Authentication, session
 validation and wallet behavior are unchanged.
 
@@ -40,3 +40,18 @@ then inspects every Linux amd64 layer without executing old images. Unavailable
 registry access is reported explicitly, never treated as proof of absence.
 After publication, strict inventory and retained-layer scans must succeed.
 Deleted images and other registries remain outside this review.
+
+## Git tags for package consumers
+
+The Standalone package workflow queues pushes to main and qualifies the
+package before a separate hosted job creates a Git tag. It reads the major
+and minor from the qualified revision of `pyproject.toml` and increments
+the highest numeric patch in that line. A new line starts at patch zero.
+For example, after `v0.16.1` the next main build gets `v0.16.2` even if a
+historical `v0.24.0` exists. The tag covers both the root package and
+the `service-tokens` subdirectory.
+
+PRs and manual dispatches cannot publish tags. A rerun skips a revision
+already tagged or superseded in its line. The job only creates refs and
+never moves them. It has no checkout or registry credentials. Image
+publication remains in the separate GHCR workflow.
